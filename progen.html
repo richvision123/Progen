@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROGEN — Haute Parfumerie</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       CSS CUSTOM PROPERTIES
+    ============================================================ */
+    :root {
+      --black:   #080808;
+      --charcoal:#111111;
+      --dark:    #1a1a1a;
+      --surface: #202020;
+      --gold:    #c9a96e;
+      --gold2:   #e8c97a;
+      --gold-dim:#7a6035;
+      --white:   #f5f0e8;
+      --white2:  #ded8cc;
+      --muted:   #888070;
+      --border:  rgba(201,169,110,0.18);
+      --ff-display: 'Cormorant Garamond', serif;
+      --ff-body:    'Jost', sans-serif;
+      --nav-h: 72px;
+      --ease: cubic-bezier(.25,.46,.45,.94);
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--ff-body);
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: none; /* custom cursor */
+    }
+
+    /* ============================================================
+       CUSTOM CURSOR
+    ============================================================ */
+    #cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform .15s var(--ease), width .3s var(--ease), height .3s var(--ease), background .3s;
+      mix-blend-mode: difference;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(201,169,110,.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform .4s var(--ease), width .4s var(--ease), height .4s var(--ease), opacity .3s;
+    }
+    body:hover #cursor-ring { opacity: 1; }
+    .cursor-hover #cursor { width:20px; height:20px; }
+    .cursor-hover #cursor-ring { width:56px; height:56px; border-color: var(--gold); }
+
+    /* ============================================================
+       NOISE OVERLAY
+    ============================================================ */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9990;
+      opacity: .4;
+    }
+
+    /* ============================================================
+       NAVIGATION
+    ============================================================ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5vw;
+      transition: background .5s var(--ease), border-color .5s;
+      border-bottom: 1px solid transparent;
+    }
+    nav.scrolled {
+      background: rgba(8,8,8,.92);
+      backdrop-filter: blur(20px);
+      border-color: var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--ff-display);
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      color: var(--white);
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    .nav-logo span { color: var(--gold); }
+
+    .nav-links {
+      display: flex; gap: 2.5rem; list-style: none;
+    }
+    .nav-links a {
+      font-size: .72rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--white2);
+      text-decoration: none;
+      position: relative;
+      padding-bottom: 3px;
+      transition: color .3s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width .35s var(--ease);
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      font-size: .7rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--black);
+      background: var(--gold);
+      border: none;
+      padding: .6rem 1.6rem;
+      cursor: none;
+      transition: background .3s, transform .2s;
+    }
+    .nav-cta:hover { background: var(--gold2); transform: translateY(-1px); }
+
+    /* hamburger */
+    .hamburger {
+      display: none; flex-direction: column; gap:5px;
+      background:none; border:none; cursor:none; padding:4px;
+    }
+    .hamburger span {
+      display:block; width:24px; height:1px;
+      background:var(--white); transition: transform .3s, opacity .3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity:0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    .mobile-menu {
+      display:none; position:fixed; inset:0; background:rgba(8,8,8,.97);
+      z-index:999; flex-direction:column; align-items:center; justify-content:center;
+      gap:2.5rem; opacity:0; transition: opacity .4s;
+    }
+    .mobile-menu.open { display:flex; opacity:1; }
+    .mobile-menu a {
+      font-family:var(--ff-display); font-size:2.5rem; font-weight:300;
+      color:var(--white); text-decoration:none; letter-spacing:.05em;
+      transition:color .3s;
+    }
+    .mobile-menu a:hover { color:var(--gold); }
+
+    /* ============================================================
+       HERO SECTION
+    ============================================================ */
+    #inicio {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: var(--nav-h) 5vw 0;
+    }
+
+    /* decorative circles */
+    .hero-circle {
+      position:absolute; border-radius:50%;
+      pointer-events:none;
+    }
+    .hero-circle-1 {
+      width:600px; height:600px;
+      right:-100px; top:-100px;
+      background: radial-gradient(circle, rgba(201,169,110,.08) 0%, transparent 70%);
+    }
+    .hero-circle-2 {
+      width:400px; height:400px;
+      left:-80px; bottom:80px;
+      background: radial-gradient(circle, rgba(201,169,110,.05) 0%, transparent 70%);
+    }
+
+    /* thin lines */
+    .hero-lines {
+      position:absolute; inset:0; pointer-events:none;
+    }
+    .hero-lines::before, .hero-lines::after {
+      content:''; position:absolute;
+      background: var(--border);
+    }
+    .hero-lines::before { left:33%; top:0; width:1px; height:100%; }
+    .hero-lines::after  { left:66%; top:0; width:1px; height:30%; }
+
+    .hero-content {
+      max-width: 680px;
+      padding-top: 4rem;
+      position: relative; z-index: 1;
+    }
+
+    .hero-pretitle {
+      font-size: .68rem;
+      letter-spacing: .4em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp .8s var(--ease) .3s forwards;
+    }
+
+    .hero-title {
+      font-family: var(--ff-display);
+      font-size: clamp(3.5rem, 8vw, 7rem);
+      font-weight: 300;
+      line-height: 1.0;
+      letter-spacing: -.01em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp .9s var(--ease) .5s forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold);
+      display: block;
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 440px;
+      font-weight: 300;
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp .9s var(--ease) .7s forwards;
+    }
+
+    .hero-actions {
+      display: flex; gap: 1.2rem; align-items: center;
+      opacity: 0;
+      animation: fadeUp .9s var(--ease) .9s forwards;
+    }
+
+    .btn-primary {
+      font-family: var(--ff-body);
+      font-size: .72rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      background: var(--gold);
+      color: var(--black);
+      border: none;
+      padding: 1rem 2.4rem;
+      text-decoration: none;
+      display: inline-block;
+      cursor: none;
+      transition: background .3s, transform .2s, box-shadow .3s;
+    }
+    .btn-primary:hover {
+      background: var(--gold2);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(201,169,110,.25);
+    }
+
+    .btn-ghost {
+      font-family: var(--ff-body);
+      font-size: .72rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--white2);
+      border: 1px solid var(--border);
+      padding: 1rem 2.4rem;
+      text-decoration: none;
+      display: inline-flex; align-items:center; gap:.7rem;
+      cursor: none;
+      transition: border-color .3s, color .3s, transform .2s;
+    }
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-2px);
+    }
+    .btn-ghost svg { width:16px; transition: transform .3s; }
+    .btn-ghost:hover svg { transform: translateX(4px); }
+
+    /* hero right side — perfume bottle illustration */
+    .hero-visual {
+      position: absolute;
+      right: 5vw; top: 50%;
+      transform: translateY(-50%);
+      width: clamp(280px, 35vw, 500px);
+      display: flex; justify-content: center; align-items: center;
+      opacity: 0;
+      animation: fadeIn 1.2s var(--ease) .6s forwards;
+    }
+
+    .bottle-svg {
+      width: 100%;
+      filter: drop-shadow(0 40px 80px rgba(201,169,110,.2));
+      animation: float 5s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-18px); }
+    }
+
+    /* hero scroll hint */
+    .hero-scroll {
+      position: absolute; bottom: 2.5rem; left: 5vw;
+      display: flex; flex-direction: column; align-items: center; gap: .6rem;
+      opacity: 0;
+      animation: fadeIn 1s var(--ease) 1.4s forwards;
+    }
+    .hero-scroll span {
+      font-size: .62rem; letter-spacing: .3em; text-transform: uppercase; color: var(--muted);
+      writing-mode: vertical-rl;
+    }
+    .scroll-line {
+      width: 1px; height: 60px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity:.4; transform:scaleY(1); }
+      50%      { opacity:1;  transform:scaleY(1.1); }
+    }
+
+    /* ============================================================
+       SECTION UTILITIES
+    ============================================================ */
+    section { padding: 8rem 5vw; }
+
+    .section-label {
+      font-size: .65rem;
+      letter-spacing: .4em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.2rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .section-label::before {
+      content: '';
+      display: block; width: 40px; height: 1px;
+      background: var(--gold);
+    }
+
+    .section-title {
+      font-family: var(--ff-display);
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 300;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .section-title em { font-style: italic; color: var(--gold); }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity .8s var(--ease), transform .8s var(--ease);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+    .reveal-delay-4 { transition-delay: .4s; }
+
+    /* ============================================================
+       MARQUEE STRIP
+    ============================================================ */
+    .marquee-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 0;
+      overflow: hidden;
+      background: var(--charcoal);
+    }
+    .marquee-track {
+      display: flex; gap: 3rem;
+      animation: marquee 30s linear infinite;
+      width: max-content;
+    }
+    .marquee-item {
+      font-family: var(--ff-display);
+      font-size: 1.1rem;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--muted);
+      white-space: nowrap;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .marquee-item::after {
+      content: '✦';
+      font-style: normal;
+      color: var(--gold);
+      font-size: .7rem;
+    }
+    @keyframes marquee {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ============================================================
+       PRODUCTS SECTION
+    ============================================================ */
+    #productos { background: var(--charcoal); }
+
+    .products-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 4rem;
+      gap: 2rem; flex-wrap: wrap;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .product-card {
+      background: var(--dark);
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+      group: true;
+    }
+
+    .product-image {
+      width: 100%;
+      aspect-ratio: 3/4;
+      overflow: hidden;
+      position: relative;
+      background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* SVG bottle placeholders with unique gradients */
+    .product-image svg {
+      width: 55%;
+      transition: transform .6s var(--ease);
+    }
+    .product-card:hover .product-image svg {
+      transform: scale(1.08);
+    }
+
+    .product-overlay {
+      position: absolute; inset: 0;
+      background: rgba(8,8,8,.7);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transition: opacity .4s var(--ease);
+    }
+    .product-card:hover .product-overlay { opacity: 1; }
+
+    .product-info {
+      padding: 1.6rem 1.8rem 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .product-category {
+      font-size: .62rem; letter-spacing: .25em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: .5rem;
+    }
+
+    .product-name {
+      font-family: var(--ff-display);
+      font-size: 1.4rem; font-weight: 400;
+      margin-bottom: .4rem;
+      color: var(--white);
+    }
+
+    .product-desc {
+      font-size: .83rem; color: var(--muted);
+      margin-bottom: 1.2rem; line-height: 1.6;
+    }
+
+    .product-footer {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .product-price {
+      font-family: var(--ff-display);
+      font-size: 1.6rem; font-weight: 300;
+      color: var(--gold);
+    }
+    .product-price span {
+      font-size: .75rem; font-family: var(--ff-body);
+      color: var(--muted); margin-left: .3rem;
+    }
+
+    .btn-add {
+      font-size: .65rem; letter-spacing: .18em; text-transform: uppercase;
+      background: transparent;
+      color: var(--white2);
+      border: 1px solid var(--border);
+      padding: .55rem 1.2rem;
+      cursor: none;
+      transition: background .3s, color .3s, border-color .3s;
+    }
+    .btn-add:hover {
+      background: var(--gold);
+      color: var(--black);
+      border-color: var(--gold);
+    }
+
+    .product-badge {
+      position: absolute; top: 1rem; left: 1rem;
+      background: var(--gold);
+      color: var(--black);
+      font-size: .58rem; letter-spacing: .18em; text-transform: uppercase;
+      padding: .25rem .7rem;
+    }
+
+    /* filter tabs */
+    .filter-tabs {
+      display: flex; gap: .5rem; flex-wrap: wrap;
+    }
+    .filter-tab {
+      font-size: .65rem; letter-spacing: .15em; text-transform: uppercase;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: .45rem 1rem;
+      cursor: none;
+      transition: all .3s;
+    }
+    .filter-tab:hover, .filter-tab.active {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* ============================================================
+       ABOUT SECTION
+    ============================================================ */
+    #nosotros {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      padding: 0;
+      min-height: 80vh;
+    }
+
+    .about-visual {
+      position: relative;
+      overflow: hidden;
+      min-height: 600px;
+      background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .about-visual-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 50%, rgba(201,169,110,.12) 0%, transparent 60%),
+        var(--dark);
+    }
+
+    .about-visual-content {
+      position: relative; z-index:1;
+      text-align: center;
+    }
+
+    .about-visual-year {
+      font-family: var(--ff-display);
+      font-size: 8rem; font-weight: 300;
+      color: rgba(201,169,110,.12);
+      line-height: 1;
+      display: block;
+      letter-spacing: -.03em;
+    }
+
+    .about-visual-tagline {
+      font-family: var(--ff-display);
+      font-size: 1.4rem; font-style: italic; font-weight: 300;
+      color: var(--gold);
+    }
+
+    .about-content {
+      padding: 8rem 5vw;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+
+    .about-content p {
+      color: var(--muted);
+      font-size: .95rem;
+      max-width: 500px;
+      margin-bottom: 1.4rem;
+    }
+
+    .values-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1px; background: var(--border);
+      margin-top: 2.5rem;
+    }
+
+    .value-item {
+      background: var(--charcoal);
+      padding: 1.8rem;
+    }
+
+    .value-icon {
+      width: 32px; height: 32px;
+      margin-bottom: 1rem;
+      color: var(--gold);
+    }
+
+    .value-title {
+      font-family: var(--ff-display);
+      font-size: 1.1rem; font-weight: 400;
+      margin-bottom: .3rem;
+      color: var(--white);
+    }
+
+    .value-desc {
+      font-size: .8rem; color: var(--muted); line-height: 1.6;
+    }
+
+    /* stats strip */
+    .stats-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4,1fr);
+      background: var(--charcoal);
+    }
+
+    .stat-item {
+      padding: 3rem 2rem;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-right: none; }
+
+    .stat-num {
+      font-family: var(--ff-display);
+      font-size: 3rem; font-weight: 300;
+      color: var(--gold);
+      line-height: 1;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: .65rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--muted); margin-top: .4rem;
+    }
+
+    /* ============================================================
+       CONTACT SECTION
+    ============================================================ */
+    #contacto {
+      background: var(--dark);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      padding: 0;
+    }
+
+    .contact-info {
+      padding: 8rem 5vw;
+      background: var(--charcoal);
+      display: flex; flex-direction: column; justify-content: center;
+      border-right: 1px solid var(--border);
+    }
+
+    .contact-info p {
+      color: var(--muted); font-size:.95rem; max-width:380px; margin-bottom:2.5rem;
+    }
+
+    .contact-details { display:flex; flex-direction:column; gap:1.5rem; }
+
+    .contact-detail {
+      display: flex; align-items: flex-start; gap: 1rem;
+    }
+
+    .contact-detail-icon {
+      width: 36px; height: 36px;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; color: var(--gold);
+    }
+
+    .contact-detail-label {
+      font-size: .62rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: .2rem;
+    }
+
+    .contact-detail-value {
+      font-size: .9rem; color: var(--white2);
+    }
+
+    .contact-form-wrap {
+      padding: 8rem 5vw;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      font-size: .62rem; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--muted); display: block; margin-bottom: .6rem;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--white);
+      font-family: var(--ff-body);
+      font-size: .9rem; font-weight: 300;
+      padding: .9rem 1.2rem;
+      transition: border-color .3s, background .3s;
+      outline: none;
+      resize: none;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--gold);
+      background: rgba(201,169,110,.04);
+    }
+    .form-input::placeholder, .form-textarea::placeholder {
+      color: var(--muted); font-style: italic;
+    }
+    .form-textarea { height: 130px; }
+
+    .form-row { display: grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+    .btn-submit {
+      font-family: var(--ff-body);
+      font-size: .72rem; letter-spacing: .22em; text-transform: uppercase;
+      background: var(--gold); color: var(--black);
+      border: none; padding: 1rem 2.5rem;
+      cursor: none; width: 100%;
+      transition: background .3s, transform .2s, box-shadow .3s;
+      margin-top: .5rem;
+    }
+    .btn-submit:hover {
+      background: var(--gold2);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(201,169,110,.25);
+    }
+
+    .form-notice {
+      font-size: .75rem; color: var(--muted); text-align:center;
+      margin-top: .8rem; font-style:italic;
+    }
+
+    /* toast */
+    #toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--gold);
+      color: var(--white);
+      padding: 1rem 1.8rem;
+      font-size: .85rem;
+      z-index: 9000;
+      opacity: 0; transform: translateY(10px);
+      transition: opacity .4s, transform .4s;
+      pointer-events:none;
+    }
+    #toast.show { opacity:1; transform:translateY(0); }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer {
+      background: var(--black);
+      border-top: 1px solid var(--border);
+      padding: 5rem 5vw 3rem;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 4rem;
+      margin-bottom: 4rem;
+    }
+
+    .footer-brand {}
+    .footer-brand .logo {
+      font-family: var(--ff-display);
+      font-size: 1.5rem; font-weight: 600;
+      letter-spacing: .25em; text-transform: uppercase;
+      color: var(--white); margin-bottom: 1rem;
+      display: block;
+    }
+    .footer-brand .logo span { color: var(--gold); }
+    .footer-brand p {
+      font-size: .82rem; color: var(--muted); max-width: 260px; line-height:1.8;
+    }
+
+    .footer-col-title {
+      font-size: .65rem; letter-spacing: .3em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.4rem;
+    }
+
+    .footer-links { list-style:none; display:flex; flex-direction:column; gap:.6rem; }
+    .footer-links a {
+      font-size: .82rem; color: var(--muted); text-decoration:none;
+      transition: color .3s;
+    }
+    .footer-links a:hover { color: var(--white); }
+
+    .social-links { display:flex; gap:.8rem; margin-top:1.5rem; }
+    .social-link {
+      width: 36px; height: 36px;
+      border: 1px solid var(--border);
+      display: flex; align-items:center; justify-content:center;
+      color: var(--muted); text-decoration:none;
+      transition: border-color .3s, color .3s;
+      font-size: .75rem;
+    }
+    .social-link:hover { border-color: var(--gold); color: var(--gold); }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 1rem; flex-wrap: wrap;
+    }
+
+    .footer-bottom p {
+      font-size: .72rem; color: var(--muted);
+    }
+
+    .footer-bottom-links {
+      display:flex; gap:2rem; list-style:none;
+    }
+    .footer-bottom-links a {
+      font-size:.72rem; color:var(--muted); text-decoration:none;
+      transition:color .3s;
+    }
+    .footer-bottom-links a:hover { color:var(--white); }
+
+    /* ============================================================
+       KEYFRAMES
+    ============================================================ */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(25px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity:0; }
+      to   { opacity:1; }
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 1024px) {
+      #nosotros { grid-template-columns:1fr; }
+      .about-visual { min-height:300px; }
+      #contacto { grid-template-columns:1fr; }
+      .contact-info { border-right:none; border-bottom:1px solid var(--border); }
+      .footer-top { grid-template-columns:1fr 1fr; gap:2.5rem; }
+      .stats-strip { grid-template-columns:1fr 1fr; }
+      .stat-item:nth-child(2) { border-right:none; }
+      .stat-item:nth-child(3) { border-top:1px solid var(--border); }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display:none; }
+      .hamburger { display:flex; }
+      .hero-visual { display:none; }
+      .hero-content { max-width:100%; }
+      .products-header { flex-direction:column; align-items:flex-start; }
+      .form-row { grid-template-columns:1fr; }
+      .footer-top { grid-template-columns:1fr; gap:2rem; }
+      .stats-strip { grid-template-columns:1fr 1fr; }
+      .values-grid { grid-template-columns:1fr; }
+      section { padding:5rem 5vw; }
+      .about-content { padding:5rem 5vw; }
+      .contact-info, .contact-form-wrap { padding:5rem 5vw; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-title { font-size: 2.8rem; }
+      .hero-actions { flex-direction:column; align-items:flex-start; }
+      .stats-strip { grid-template-columns:1fr; }
+      .stat-item { border-right:none; border-bottom:1px solid var(--border); }
+      .footer-bottom { flex-direction:column; text-align:center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CUSTOM CURSOR -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast">✦ Mensaje enviado correctamente.</div>
+
+  <!-- ============================================================
+       NAVIGATION
+  ============================================================ -->
+  <nav id="navbar">
+    <a href="#inicio" class="nav-logo">Pro<span>gen</span></a>
+
+    <ul class="nav-links">
+      <li><a href="#inicio">Inicio</a></li>
+      <li><a href="#productos">Colección</a></li>
+      <li><a href="#nosotros">Nosotros</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+
+    <button class="nav-cta" onclick="document.getElementById('productos').scrollIntoView({behavior:'smooth'})">
+      Explorar
+    </button>
+
+    <button class="hamburger" id="hamburger" aria-label="Menú">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#inicio"    onclick="closeMobile()">Inicio</a>
+    <a href="#productos" onclick="closeMobile()">Colección</a>
+    <a href="#nosotros"  onclick="closeMobile()">Nosotros</a>
+    <a href="#contacto"  onclick="closeMobile()">Contacto</a>
+  </div>
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <section id="inicio">
+    <div class="hero-circle hero-circle-1"></div>
+    <div class="hero-circle hero-circle-2"></div>
+    <div class="hero-lines"></div>
+
+    <div class="hero-content">
+      <p class="hero-pretitle">Haute Parfumerie · Est. 2018</p>
+
+      <h1 class="hero-title">
+        El arte de<br>
+        <em>lo invisible.</em>
+      </h1>
+
+      <p class="hero-desc">
+        Perfumes concebidos para quienes comprenden que la verdadera elegancia no se ve — se percibe. Fragancias de autor con las materias primas más selectas del mundo.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#productos" class="btn-primary">Descubrir colección</a>
+        <a href="#nosotros" class="btn-ghost">
+          Nuestra historia
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Floating bottle SVG -->
+    <div class="hero-visual">
+      <svg class="bottle-svg" viewBox="0 0 300 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bottleGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c9a96e" stop-opacity=".9"/>
+            <stop offset="50%" stop-color="#f5f0e8" stop-opacity=".6"/>
+            <stop offset="100%" stop-color="#7a6035" stop-opacity=".8"/>
+          </linearGradient>
+          <linearGradient id="capGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e8c97a"/>
+            <stop offset="100%" stop-color="#8a6830"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Body -->
+        <rect x="80" y="180" width="140" height="260" rx="8" fill="url(#bottleGrad)" filter="url(#glow)" opacity=".85"/>
+        <!-- Glass highlight -->
+        <rect x="92" y="192" width="30" height="200" rx="4" fill="white" opacity=".12"/>
+        <!-- Neck -->
+        <rect x="115" y="120" width="70" height="65" rx="4" fill="url(#bottleGrad)" opacity=".9"/>
+        <!-- Cap -->
+        <rect x="105" y="80" width="90" height="45" rx="4" fill="url(#capGrad)"/>
+        <rect x="118" y="68" width="64" height="16" rx="2" fill="#c9a96e"/>
+        <!-- Label area -->
+        <rect x="95" y="240" width="110" height="80" rx="2" fill="rgba(8,8,8,.4)" stroke="rgba(201,169,110,.4)" stroke-width="1"/>
+        <!-- Label text (decorative) -->
+        <text x="150" y="273" text-anchor="middle" font-family="serif" font-size="13" fill="#c9a96e" letter-spacing="4" font-weight="300">PROGEN</text>
+        <line x1="115" y1="280" x2="185" y2="280" stroke="rgba(201,169,110,.4)" stroke-width=".5"/>
+        <text x="150" y="298" text-anchor="middle" font-family="serif" font-size="8" fill="rgba(245,240,232,.5)" letter-spacing="3">PARFUM</text>
+        <!-- Bottom highlight -->
+        <ellipse cx="150" cy="438" rx="65" ry="10" fill="url(#bottleGrad)" opacity=".3"/>
+        <!-- Sparkles -->
+        <circle cx="240" cy="200" r="2" fill="#c9a96e" opacity=".6"/>
+        <circle cx="60"  cy="320" r="1.5" fill="#c9a96e" opacity=".4"/>
+        <circle cx="260" cy="380" r="1" fill="#e8c97a" opacity=".5"/>
+        <circle cx="50"  cy="160" r="2.5" fill="#c9a96e" opacity=".3"/>
+      </svg>
+    </div>
+
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-strip">
+    <div class="marquee-track">
+      <span class="marquee-item">Oud du Levant</span>
+      <span class="marquee-item">Rose de Minuit</span>
+      <span class="marquee-item">Encre Noire</span>
+      <span class="marquee-item">Bois Sacré</span>
+      <span class="marquee-item">Iris Impérial</span>
+      <span class="marquee-item">Musc Éternel</span>
+      <span class="marquee-item">Ambre Soleil</span>
+      <span class="marquee-item">Vetiver Obscur</span>
+      <span class="marquee-item">Oud du Levant</span>
+      <span class="marquee-item">Rose de Minuit</span>
+      <span class="marquee-item">Encre Noire</span>
+      <span class="marquee-item">Bois Sacré</span>
+      <span class="marquee-item">Iris Impérial</span>
+      <span class="marquee-item">Musc Éternel</span>
+      <span class="marquee-item">Ambre Soleil</span>
+      <span class="marquee-item">Vetiver Obscur</span>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       PRODUCTS
+  ============================================================ -->
+  <section id="productos">
+    <div class="products-header">
+      <div>
+        <p class="section-label reveal">Colección 2026</p>
+        <h2 class="section-title reveal reveal-delay-1">Fragancias <em>de autor.</em></h2>
+      </div>
+      <div class="filter-tabs reveal reveal-delay-2">
+        <button class="filter-tab active" onclick="filterProducts('todos', this)">Todos</button>
+        <button class="filter-tab" onclick="filterProducts('eau-de-parfum', this)">Eau de Parfum</button>
+        <button class="filter-tab" onclick="filterProducts('noche', this)">Noche</button>
+        <button class="filter-tab" onclick="filterProducts('exclusivo', this)">Exclusivo</button>
+      </div>
+    </div>
+
+    <div class="products-grid" id="productsGrid">
+
+      <!-- Product 1 -->
+      <div class="product-card reveal" data-category="eau-de-parfum">
+        <div class="product-badge">Nuevo</div>
+        <div class="product-image">
+          <!-- Inline SVG bottle variant 1 -->
+          <svg viewBox="0 0 120 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="p1g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1a0a2e"/>
+                <stop offset="100%" stop-color="#4a1a6e"/>
+              </linearGradient>
+            </defs>
+            <rect x="30" y="70" width="60" height="110" rx="4" fill="url(#p1g)"/>
+            <rect x="36" y="76" width="14" height="85" rx="2" fill="white" opacity=".08"/>
+            <rect x="42" y="44" width="36" height="30" rx="2" fill="url(#p1g)"/>
+            <rect x="38" y="36" width="44" height="12" rx="2" fill="#c9a96e"/>
+            <rect x="36" y="100" width="48" height="36" rx="1" fill="rgba(0,0,0,.3)" stroke="rgba(201,169,110,.3)" stroke-width=".8"/>
+            <text x="60" y="114" text-anchor="middle" font-family="serif" font-size="5.5" fill="#c9a96e" letter-spacing="2">PROGEN</text>
+            <line x1="40" y1="118" x2="80" y2="118" stroke="rgba(201,169,110,.3)" stroke-width=".4"/>
+            <text x="60" y="127" text-anchor="middle" font-family="serif" font-size="4" fill="rgba(245,240,232,.4)" letter-spacing="2">No.1</text>
+          </svg>
+          <div class="product-overlay">
+            <a href="#contacto" class="btn-primary">Ver más</a>
+          </div>
+        </div>
+        <div class="product-info">
+          <p class="product-category">Eau de Parfum · 50ml</p>
+          <h3 class="product-name">Oud du Levant</h3>
+          <p class="product-desc">Oud de Laos, patchuli oscuro y vainilla de Madagascar. Una fragancia de carácter oriental y profundo.</p>
+          <div class="product-footer">
+            <div class="product-price">195€ <span>/ 50ml</span></div>
+            <button class="btn-add">Comprar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 2 -->
+      <div class="product-card reveal reveal-delay-1" data-category="noche">
+        <div class="product-image">
+          <svg viewBox="0 0 120 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="p2g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0a1a0e"/>
+                <stop offset="100%" stop-color="#1a3a20"/>
+              </linearGradient>
+            </defs>
+            <rect x="25" y="65" width="70" height="115" rx="6" fill="url(#p2g)"/>
+            <rect x="32" y="72" width="12" height="90" rx="2" fill="white" opacity=".07"/>
+            <rect x="40" y="40" width="40" height="30" rx="3" fill="url(#p2g)"/>
+            <rect x="36" y="32" width="48" height="12" rx="6" fill="#c9a96e"/>
+            <rect x="32" y="96" width="56" height="38" rx="1" fill="rgba(0,0,0,.3)" stroke="rgba(201,169,110,.25)" stroke-width=".8"/>
+            <text x="60" y="111" text-anchor="middle" font-family="serif" font-size="5.5" fill="#c9a96e" letter-spacing="2">PROGEN</text>
+            <line x1="38" y1="116" x2="82" y2="116" stroke="rgba(201,169,110,.3)" stroke-width=".4"/>
+            <text x="60" y="125" text-anchor="middle" font-family="serif" font-size="4" fill="rgba(245,240,232,.4)" letter-spacing="2">No.2</text>
+          </svg>
+          <div class="product-overlay">
+            <a href="#contacto" class="btn-primary">Ver más</a>
+          </div>
+        </div>
+        <div class="product-info">
+          <p class="product-category">Extrait de Parfum · 30ml</p>
+          <h3 class="product-name">Bois Sacré</h3>
+          <p class="product-desc">Sándalo blanco, cedro del Atlas e iris de Florencia. Profundo, amaderado y absolutamente adictivo.</p>
+          <div class="product-footer">
+            <div class="product-price">240€ <span>/ 30ml</span></div>
+            <button class="btn-add">Comprar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 3 -->
+      <div class="product-card reveal reveal-delay-2" data-category="exclusivo">
+        <div class="product-badge" style="background:var(--dark);color:var(--gold);border:1px solid var(--gold)">Limitado</div>
+        <div class="product-image">
+          <svg viewBox="0 0 120 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="p3g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2a1a00"/>
+                <stop offset="100%" stop-color="#5a3a00"/>
+              </linearGradient>
+            </defs>
+            <rect x="28" y="68" width="64" height="112" rx="3" fill="url(#p3g)"/>
+            <rect x="28" y="68" width="64" height="112" rx="3" fill="none" stroke="rgba(201,169,110,.4)" stroke-width=".8"/>
+            <rect x="34" y="74" width="10" height="88" rx="1" fill="white" opacity=".06"/>
+            <rect x="42" y="44" width="36" height="28" rx="2" fill="url(#p3g)"/>
+            <rect x="38" y="36" width="44" height="11" rx="1" fill="#c9a96e"/>
+            <rect x="35" y="97" width="50" height="40" rx="1" fill="rgba(0,0,0,.4)" stroke="rgba(201,169,110,.35)" stroke-width=".8"/>
+            <text x="60" y="112" text-anchor="middle" font-family="serif" font-size="5.5" fill="#c9a96e" letter-spacing="2">PROGEN</text>
+            <line x1="40" y1="117" x2="80" y2="117" stroke="rgba(201,169,110,.3)" stroke-width=".4"/>
+            <text x="60" y="127" text-anchor="middle" font-family="serif" font-size="4" fill="rgba(245,240,232,.4)" letter-spacing="2">PRIVÉ</text>
+          </svg>
+          <div class="product-overlay">
+            <a href="#contacto" class="btn-primary">Ver más</a>
+          </div>
+        </div>
+        <div class="product-info">
+          <p class="product-category">Privé Collection · 100ml</p>
+          <h3 class="product-name">Ambre Soleil</h3>
+          <p class="product-desc">Ámbar etíope, benjuí y rosa de Taif. Cálido, sensual y envolvente. Edición de 200 flacons numerados.</p>
+          <div class="product-footer">
+            <div class="product-price">380€ <span>/ 100ml</span></div>
+            <button class="btn-add">Comprar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 4 -->
+      <div class="product-card reveal reveal-delay-3" data-category="noche">
+        <div class="product-image">
+          <svg viewBox="0 0 120 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="p4g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0a0a1a"/>
+                <stop offset="100%" stop-color="#1a1a3a"/>
+              </linearGradient>
+            </defs>
+            <rect x="32" y="70" width="56" height="108" rx="28" fill="url(#p4g)"/>
+            <rect x="32" y="70" width="56" height="108" rx="28" fill="none" stroke="rgba(201,169,110,.3)" stroke-width=".8"/>
+            <rect x="38" y="76" width="10" height="80" rx="5" fill="white" opacity=".07"/>
+            <rect x="44" y="46" width="32" height="28" rx="4" fill="url(#p4g)"/>
+            <rect x="40" y="38" width="40" height="12" rx="6" fill="#c9a96e"/>
+            <rect x="38" y="97" width="44" height="36" rx="2" fill="rgba(0,0,0,.4)" stroke="rgba(201,169,110,.25)" stroke-width=".8"/>
+            <text x="60" y="111" text-anchor="middle" font-family="serif" font-size="5.5" fill="#c9a96e" letter-spacing="2">PROGEN</text>
+            <line x1="43" y1="116" x2="77" y2="116" stroke="rgba(201,169,110,.3)" stroke-width=".4"/>
+            <text x="60" y="125" text-anchor="middle" font-family="serif" font-size="4" fill="rgba(245,240,232,.4)" letter-spacing="2">No.4</text>
+          </svg>
+          <div class="product-overlay">
+            <a href="#contacto" class="btn-primary">Ver más</a>
+          </div>
+        </div>
+        <div class="product-info">
+          <p class="product-category">Eau de Parfum · 50ml</p>
+          <h3 class="product-name">Encre Noire</h3>
+          <p class="product-desc">Vetiver oscuro, ciprés y musgo de roble. Una fragancia fría y mineral, arquitectónica en su estructura.</p>
+          <div class="product-footer">
+            <div class="product-price">175€ <span>/ 50ml</span></div>
+            <button class="btn-add">Comprar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 5 -->
+      <div class="product-card reveal reveal-delay-1" data-category="eau-de-parfum">
+        <div class="product-image">
+          <svg viewBox="0 0 120 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="p5g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1a0810"/>
+                <stop offset="100%" stop-color="#3a1020"/>
+              </linearGradient>
+            </defs>
+            <rect x="26" y="66" width="68" height="114" rx="5" fill="url(#p5g)"/>
+            <rect x="32" y="72" width="11" height="88" rx="2" fill="white" opacity=".07"/>
+            <rect x="40" y="42" width="40" height="28" rx="3" fill="url(#p5g)"/>
+            <rect x="36" y="34" width="48" height="12" rx="2" fill="#c9a96e"/>
+            <rect x="33" y="96" width="54" height="38" rx="1" fill="rgba(0,0,0,.35)" stroke="rgba(201,169,110,.3)" stroke-width=".8"/>
+            <text x="60" y="110" text-anchor="middle" font-family="serif" font-size="5.5" fill="#c9a96e" letter-spacing="2">PROGEN</text>
+            <line x1="38" y1="115" x2="82" y2="115" stroke="rgba(201,169,110,.3)" stroke-width=".4"/>
+            <text x="60" y="124" text-anchor="middle" font-family="serif" font-size="4" fill="rgba(245,240,232,.4)" letter-spacing="2">ROSE</text>
+          </svg>
+          <div class="product-overlay">
+            <a href="#contacto" class="btn-primary">Ver más</a>
+          </div>
+        </div>
+        <div class="product-info">
+          <p class="product-category">Eau de Parfum · 75ml</p>
+          <h3 class="product-name">Rose de Minuit</h3>
+          <p class="product-desc">Rosa absoluta de Grasse, bergamota de Calabria y almizcle blanco. Floral y nocturno, etéreo y profundo.</p>
+          <div class="product-footer">
+            <div class="product-price">210€ <span>/ 75ml</span></div>
+            <button class="btn-add">Comprar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 6 -->
+      <div class="product-card reveal reveal-delay-2" data-category="exclusivo">
+        <div class="product-badge">Bestseller</div>
+        <div class="product-image">
+          <svg viewBox="0 0 120 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="p6g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1a1200"/>
+                <stop offset="100%" stop-color="#3a2800"/>
+              </linearGradient>
+            </defs>
+            <rect x="30" y="68" width="60" height="112" rx="2" fill="url(#p6g)"/>
+            <rect x="30" y="68" width="60" height="112" rx="2" fill="none" stroke="rgba(201,169,110,.5)" stroke-width="1"/>
+            <rect x="36" y="74" width="10" height="86" rx="1" fill="white" opacity=".06"/>
+            <rect x="42" y="44" width="36" height="28" rx="1" fill="url(#p6g)"/>
+            <rect x="42" y="44" width="36" height="28" rx="1" fill="none" stroke="rgba(201,169,110,.4)" stroke-width=".8"/>
+            <rect x="38" y="36" width="44" height="11" rx="0" fill="#c9a96e"/>
+            <rect x="36" y="97" width="48" height="38" rx="0" fill="rgba(0,0,0,.4)" stroke="rgba(201,169,110,.4)" stroke-width=".8"/>
+            <text x="60" y="111" text-anchor="middle" font-family="serif" font-size="5.5" fill="#c9a96e" letter-spacing="2">PROGEN</text>
+            <line x1="40" y1="116" x2="80" y2="116" stroke="rgba(201,169,110,.4)" stroke-width=".5"/>
+            <text x="60" y="126" text-anchor="middle" font-family="serif" font-size="4" fill="rgba(245,240,232,.5)" letter-spacing="2">MUSC</text>
+          </svg>
+          <div class="product-overlay">
+            <a href="#contacto" class="btn-primary">Ver más</a>
+          </div>
+        </div>
+        <div class="product-info">
+          <p class="product-category">Eau de Parfum · 100ml</p>
+          <h3 class="product-name">Musc Éternel</h3>
+          <p class="product-desc">Musc etíopico, cedro dorado y ámbar gris. La fragancia más icónica de la maison. Intemporal e irresistible.</p>
+          <div class="product-footer">
+            <div class="product-price">290€ <span>/ 100ml</span></div>
+            <button class="btn-add">Comprar</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /products-grid -->
+  </section>
+
+  <!-- ============================================================
+       ABOUT
+  ============================================================ -->
+  <section id="nosotros" style="padding:0">
+
+    <div class="about-visual reveal">
+      <div class="about-visual-bg"></div>
+      <div class="about-visual-content">
+        <span class="about-visual-year">2018</span>
+        <p class="about-visual-tagline">"El perfume es la memoria<br>del alma."</p>
+      </div>
+    </div>
+
+    <div class="about-content">
+      <p class="section-label reveal">Nuestra historia</p>
+      <h2 class="section-title reveal reveal-delay-1">Creamos <em>emociones</em><br>que perduran.</h2>
+
+      <p class="reveal reveal-delay-2">
+        Progen nació en 2018 de la obsesión por la perfumería como arte mayor. Nuestra fundadora, Elena Voss, comenzó su formación en Grasse — la capital mundial del perfume — y pasó una década trabajando con las familias de materias primas más raras y precisas del planeta.
+      </p>
+      <p class="reveal reveal-delay-2">
+        Cada fragancia es una obra de creación lenta. Ningún flacon sale de nuestro atelier sin haber superado más de 40 iteraciones. Trabajamos con productores directos en Madagascar, Etiopía, Laos y Calabria para garantizar la trazabilidad y la calidad de cada ingrediente.
+      </p>
+      <p class="reveal reveal-delay-3">
+        Progen no es una marca de perfumes. Es una maison de creación olfativa con un único objetivo: hacer que quien te rodea pregunte, sin poder evitarlo, qué llevas puesto.
+      </p>
+
+      <div class="values-grid reveal reveal-delay-3">
+        <div class="value-item">
+          <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          <h4 class="value-title">Excelencia</h4>
+          <p class="value-desc">Solo las materias primas del más alto grado. Sin compromiso posible.</p>
+        </div>
+        <div class="value-item">
+          <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <h4 class="value-title">Autenticidad</h4>
+          <p class="value-desc">Cada fragancia narra una historia real, con ingredientes trazables.</p>
+        </div>
+        <div class="value-item">
+          <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          </svg>
+          <h4 class="value-title">Exclusividad</h4>
+          <p class="value-desc">Producciones limitadas. Lo que llevas no lo lleva nadie más.</p>
+        </div>
+        <div class="value-item">
+          <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+            <path d="M12 6v6l4 2"/>
+          </svg>
+          <h4 class="value-title">Artesanía lenta</h4>
+          <p class="value-desc">No se apresura ningún proceso. La perfección requiere su propio tiempo.</p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-strip">
+    <div class="stat-item reveal">
+      <span class="stat-num">200+</span>
+      <span class="stat-label">Flacons por edición</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-1">
+      <span class="stat-num">40+</span>
+      <span class="stat-label">Iteraciones por fragancia</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-2">
+      <span class="stat-num">18</span>
+      <span class="stat-label">Fragancias en catálogo</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-3">
+      <span class="stat-num">12</span>
+      <span class="stat-label">Países de origen</span>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       CONTACT
+  ============================================================ -->
+  <section id="contacto" style="padding:0">
+
+    <div class="contact-info">
+      <p class="section-label reveal">Contacto</p>
+      <h2 class="section-title reveal reveal-delay-1">Hablemos de<br><em>lo que necesitas.</em></h2>
+      <p class="reveal reveal-delay-2">
+        ¿Buscas una fragancia para un evento especial? ¿Quieres saber más sobre una pieza de la colección o explorar opciones de personalización? Estamos aquí.
+      </p>
+
+      <div class="contact-details">
+        <div class="contact-detail reveal reveal-delay-2">
+          <div class="contact-detail-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </div>
+          <div>
+            <p class="contact-detail-label">Email</p>
+            <p class="contact-detail-value">atelier@progen-parfum.com</p>
+          </div>
+        </div>
+        <div class="contact-detail reveal reveal-delay-3">
+          <div class="contact-detail-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="contact-detail-label">Teléfono</p>
+            <p class="contact-detail-value">+34 91 234 56 78</p>
+          </div>
+        </div>
+        <div class="contact-detail reveal reveal-delay-3">
+          <div class="contact-detail-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+          </div>
+          <div>
+            <p class="contact-detail-label">Atelier</p>
+            <p class="contact-detail-value">Calle de Serrano 42, Madrid — Por cita previa</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-form-wrap">
+      <form id="contactForm" onsubmit="handleSubmit(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="fname">Nombre</label>
+            <input class="form-input" type="text" id="fname" name="fname" placeholder="Tu nombre" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="femail">Email</label>
+            <input class="form-input" type="email" id="femail" name="femail" placeholder="tu@email.com" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fasunto">Asunto</label>
+          <input class="form-input" type="text" id="fasunto" name="fasunto" placeholder="¿En qué podemos ayudarte?" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fmsg">Mensaje</label>
+          <textarea class="form-textarea" id="fmsg" name="fmsg" placeholder="Cuéntanos lo que necesitas…" required></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Enviar mensaje</button>
+        <p class="form-notice">Respondemos en menos de 24 horas.</p>
+      </form>
+    </div>
+
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="logo">Pro<span>gen</span></span>
+        <p>Maison de perfumería artesanal fundada en Madrid. Fragancias de autor para quienes entienden el lujo como experiencia, no como exhibición.</p>
+        <div class="social-links">
+          <a class="social-link" href="#" aria-label="Instagram">IG</a>
+          <a class="social-link" href="#" aria-label="TikTok">TK</a>
+          <a class="social-link" href="#" aria-label="Pinterest">PT</a>
+          <a class="social-link" href="#" aria-label="LinkedIn">LN</a>
+        </div>
+      </div>
+
+      <div>
+        <p class="footer-col-title">Colección</p>
+        <ul class="footer-links">
+          <li><a href="#productos">Eau de Parfum</a></li>
+          <li><a href="#productos">Extrait de Parfum</a></li>
+          <li><a href="#productos">Privé Collection</a></li>
+          <li><a href="#productos">Ediciones limitadas</a></li>
+          <li><a href="#productos">Sets regalo</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-col-title">Maison</p>
+        <ul class="footer-links">
+          <li><a href="#nosotros">Historia</a></li>
+          <li><a href="#nosotros">El proceso</a></li>
+          <li><a href="#nosotros">Ingredientes</a></li>
+          <li><a href="#contacto">Atelier Madrid</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-col-title">Servicio</p>
+        <ul class="footer-links">
+          <li><a href="#contacto">Contacto</a></li>
+          <li><a href="#">Envíos y devoluciones</a></li>
+          <li><a href="#">Perfume personalizado</a></li>
+          <li><a href="#">Cuidado del frasco</a></li>
+          <li><a href="#">FAQ</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 Progen Haute Parfumerie. Todos los derechos reservados.</p>
+      <ul class="footer-bottom-links">
+        <li><a href="#">Política de privacidad</a></li>
+        <li><a href="#">Aviso legal</a></li>
+        <li><a href="#">Cookies</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script>
+    /* ── Custom cursor ── */
+    const cursor     = document.getElementById('cursor');
+    const cursorRing = document.getElementById('cursor-ring');
+
+    document.addEventListener('mousemove', e => {
+      cursor.style.left     = e.clientX + 'px';
+      cursor.style.top      = e.clientY + 'px';
+      cursorRing.style.left = e.clientX + 'px';
+      cursorRing.style.top  = e.clientY + 'px';
+    });
+
+    document.querySelectorAll('a, button, .product-card, .filter-tab').forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+    });
+
+    /* ── Navbar scroll ── */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    /* ── Mobile menu ── */
+    const hamburger  = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open');
+    });
+
+    function closeMobile() {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    }
+
+    /* ── Scroll reveal ── */
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer  = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => observer.observe(el));
+
+    /* ── Product filter ── */
+    function filterProducts(category, btn) {
+      // Update active button
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+
+      // Filter cards
+      document.querySelectorAll('.product-card').forEach(card => {
+        const match = category === 'todos' || card.dataset.category === category;
+        card.style.opacity    = match ? '1' : '0.3';
+        card.style.transform  = match ? '' : 'scale(0.97)';
+        card.style.transition = 'opacity .4s, transform .4s';
+        card.style.pointerEvents = match ? '' : 'none';
+      });
+    }
+
+    /* ── Contact form ── */
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('.btn-submit');
+      btn.textContent = 'Enviando…';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        e.target.reset();
+        btn.textContent = 'Enviar mensaje';
+        btn.disabled = false;
+        showToast();
+      }, 1200);
+    }
+
+    function showToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    /* ── Add to cart feedback ── */
+    document.querySelectorAll('.btn-add').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const orig = btn.textContent;
+        btn.textContent = '✦ Añadido';
+        btn.style.background = 'var(--gold)';
+        btn.style.color = 'var(--black)';
+        btn.style.borderColor = 'var(--gold)';
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.style.background = '';
+          btn.style.color = '';
+          btn.style.borderColor = '';
+        }, 1800);
+      });
+    });
+
+    /* ── Smooth active nav link ── */
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+      });
+      navLinks.forEach(a => {
+        a.style.color = a.getAttribute('href') === `#${current}` ? 'var(--gold)' : '';
+      });
+    });
+  </script>
+</body>
+</html>
